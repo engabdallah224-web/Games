@@ -5,6 +5,7 @@ import Shuruudaha from "./pages/Shuruudaha";
 import LacagCelinta from "./pages/LacagCelinta";
 import FAQ from "./pages/FAQ";
 import Login from "./pages/Login";
+import AdminLogin from "./pages/AdminLogin";
 import Dashboard from "./pages/Dashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -24,6 +25,10 @@ import Analytics from "./pages/Analytics";
 import Payments from "./pages/Payments";
 import Setting from "./pages/Setting";
 
+// ✅ Payment result pages
+import Success from "./pages/Success";
+import Failed from "./pages/Failed";
+
 // ✅ ADMIN PAGES
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -33,13 +38,21 @@ import AdminPayments from "./pages/admin/AdminPayments";
 import AdminReports from "./pages/admin/AdminReports";
 import AdminContentManager from "./pages/admin/AdminContentManager";
 
-// ✅ NEW: Mobile bottom menu (shows only on mobile/tablet, stays on every page)
+// ✅ Mobile bottom menu
 import MobileBottomNav from "./components/MobileBottomNav";
 
+/**
+ * ✅ Admin Guard (route protection)
+ * - haddii uusan login ahayn ama role != admin => u dir /admin-login
+ */
 function RequireAdmin({ children }) {
   const authed = localStorage.getItem("biriq_auth") === "1";
   const role = localStorage.getItem("biriq_role");
-  if (!authed || role !== "admin") return <Navigate to="/login" replace />;
+
+  if (!authed || role !== "admin") {
+    return <Navigate to="/admin-login" replace />;
+  }
+
   return children;
 }
 
@@ -47,23 +60,29 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* ✅ PUBLIC */}
+        {/* ================= PUBLIC ================= */}
         <Route path="/" element={<Home />} />
         <Route path="/category/:id" element={<CategoryPage />} />
         <Route path="/shuruudaha" element={<Shuruudaha />} />
         <Route path="/lacag-celinta" element={<LacagCelinta />} />
         <Route path="/faq" element={<FAQ />} />
-
-        {/* ✅ Contact page (still exists if you want) */}
         <Route path="/contact" element={<Contact />} />
 
+        {/* ✅ USER LOGIN (SMS OTP) */}
         <Route path="/login" element={<Login />} />
 
-        {/* ✅ Account + Checkout */}
+        {/* ✅ ADMIN LOGIN (EMAIL/PASSWORD) */}
+        <Route path="/admin-login" element={<AdminLogin />} />
+
+        {/* ✅ Payment result pages (PUBLIC) */}
+        <Route path="/success" element={<Success />} />
+        <Route path="/failed" element={<Failed />} />
+
+        {/* ================= ACCOUNT + CHECKOUT ================= */}
         <Route path="/account/:id" element={<AccountPage />} />
         <Route path="/checkout/:id" element={<CheckoutPage />} />
 
-        {/* ✅ USER (Protected) */}
+        {/* ================= USER (Protected) ================= */}
         <Route
           path="/dashboard"
           element={
@@ -72,6 +91,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/orders"
           element={
@@ -80,6 +100,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/profile"
           element={
@@ -89,7 +110,7 @@ export default function App() {
           }
         />
 
-        {/* ✅ OPTIONAL (Protected) */}
+        {/* ================= OPTIONAL (Protected) ================= */}
         <Route
           path="/analytics"
           element={
@@ -98,6 +119,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/payments"
           element={
@@ -106,6 +128,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/setting"
           element={
@@ -115,7 +138,7 @@ export default function App() {
           }
         />
 
-        {/* ✅ ADMIN PANEL */}
+        {/* ================= ADMIN (Protected) ================= */}
         <Route
           path="/admin"
           element={
@@ -132,11 +155,11 @@ export default function App() {
           <Route path="content" element={<AdminContentManager />} />
         </Route>
 
-        {/* ✅ FALLBACK */}
+        {/* ================= FALLBACK ================= */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      {/* ✅ IMPORTANT: This stays OUTSIDE Routes so it shows on EVERY page (mobile/tablet only) */}
+      {/* Mobile bottom nav (all pages) */}
       <MobileBottomNav />
     </BrowserRouter>
   );
